@@ -3,11 +3,23 @@ import fs from "fs-extra";
 import path from "path";
 import { commonJsToPackage } from "../../../utils/packageEditor.js";
 import { resolveProjectReferencePath } from "typescript";
+import askExpressFramework from "../../../service/askexpressframework.js";
 
-async function createExpress() {
+interface ICreateExpress {
+  projectName: string;
+  framework: string;
+}
+
+async function askExpress(projectName: string) {
+  const framework = await askExpressFramework();
+  console.log("enter");
+  await createExpress({ projectName, framework });
+}
+
+async function createExpress({ projectName, framework }: ICreateExpress) {
   console.log("🧩 Setting up Express");
-  await execa("mkdir", ["my-express-app"]);
-  process.chdir("my-express-app");
+  await execa("mkdir", [projectName]);
+  process.chdir(projectName);
   await execa("npm", ["init", "-y"]);
   await execa("npm", ["install", "express"]);
   const packageJsonPath = path.join(process.cwd(), "package.json");
@@ -29,4 +41,4 @@ app.listen(PORT, () => {
 `,
   );
 }
-export default createExpress;
+export default askExpress;
